@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glassmorphism Login & Stock Dashboard</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      height: 100%;
+      /* overflow: hidden;  <-- removed so button won't get cut off */
+    }
+
+    /* Full screen layout */
+    .page {
+      width: 100%;
+      height: 100vh;
+      display: none;
+      overflow-y: auto; /* ✅ allow scrolling so button is always reachable */
+    }
+
+    .active-page {
+      display: block;
+    }
+
+    /* Background video */
+    video {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+
+    /* Glassmorphism container */
+    .container {
+      position: relative;
+      width: 350px;
+      min-height: 320px;
+      padding: 40px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-align: center;
+      color: #fff;
+      transition: transform 0.5s ease, height 0.5s ease;
+      margin: auto;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .container h2 {
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .input-box {
+      width: 100%;
+      margin: 10px 0;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .input-box input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .toggle-link {
+      margin-top: 15px;
+      display: block;
+      font-size: 14px;
+      cursor: pointer;
+      color: #ddd;
+    }
+
+    .register-form {
+      display: none;
+    }
+
+    .active .login-form { display: none; }
+    .active .register-form { display: block; }
+
+    /* Dashboard Page */
+    .main {
+      display: flex;
+      flex-direction: column;
+      background: #f9fafb;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .profile-header img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+    }
+
+    .profile-header h2 {
+      margin-bottom: 5px;
+      color: #111827;
+    }
+
+    .profile-header p {
+      color: #6b7280;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .info-item {
+      background: #f3f4f6;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .info-item strong {
+      display: block;
+      color: #374151;
+    }
+
+    .info-item span {
+      color: #6b7280;
+    }
+
+    /* Edit icon styles */
+    .edit-icon {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      cursor: pointer;
+      color: #6b7280;
+      transition: color 0.2s;
+    }
+
+    .edit-icon:hover {
+      color: #3b82f6;
+    }
+
+    /* Submit button styles */
+    .submit-btn {
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin: 20px auto;   /* Center button */
+      display: block;      /* Always visible */
+    }
+
+    .submit-btn:hover {
+      background-color: #2563eb;
+    }
+
+    /* Edit mode styles */
+    .edit-mode input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      margin-top: 5px;
+    }
+
+    .edit-mode .info-item {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: Login/Register -->
+  <div class="page active-page" id="authPage">
+    <video autoplay muted loop playsinline>
+      <source src="./275901.mp4" type="video/mp4">
+    </video>
+
+    <div class="container" id="form-container">
+      <!-- Login -->
+      <div class="login-form">
+        <h2>Login</h2>
+        <div class="input-box">
+          <input type="email" id="loginEmail" placeholder="Email" required>
+        </div>
+        <div class="input-box">
+          <input type="password" id="loginPassword" placeholder="Password" required>
+        </div>
+        <button onclick="loginUser()">Login</button>
+        <span class="toggle-link" onclick="toggleForm()">Don't have an account? Register</span>
+      </div>
+
+      <!-- Register -->
+      <div class="register-form">
+        <h2>Register</h2>
+        <div class="input-box">
+          <input type="text" id="regName" placeholder="Full Name" required>
+        </div>
+        <div class="input-box">
+          <input type="email" id="regEmail" placeholder="Email" required>
+        </div>
+        <div class="input-box">
+          <input type="password" id="regPassword" placeholder="Password" required>
+        </div>
+        <button onclick="registerUser()">Register</button>
+        <span class="toggle-link" onclick="toggleForm()">Already have an account? Login</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Dashboard -->
+  <div class="page" id="dashboardPage">
+    <div class="main">
+      <div class="profile-container">
+        <div class="card profile-header">
+          <img src="https://i.ibb.co/6vYwX1d/profile.png" alt="Profile Picture">
+          <div>
+            <h2 id="profileName">Manoj S</h2>
+            <p>Stock Investor - India</p>
+          </div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="card">
+          <h3>Personal Information</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <strong>Email</strong>
+              <span id="profileEmail">manoj@example.com</span>
+            </div>
+            <div class="info-item">
+              <strong>Phone</strong>
+              <span>+91()</span>
+            </div>
+            <div class="info-item">
+              <strong>Stocks Bought</strong>
+              <span id="stockCount">0</span>
+            </div>
+            <div class="info-item  ">
+              <strong>Total Value</strong>
+              <span id="stockValue">$0.00</span>
+            </div>
+          </div>
+          <svg class="edit-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </div>
+
+        <!-- Address -->
+        <div class="card" id="addressCard">
+          <h3>Address</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <strong>Country</strong>
+              <span>India</span>
+            </div>
+            <div class="info-item">
+              <strong>City</strong>
+              <span>Hyderabad</span>
+            </div>
+            <div class="info-item">
+              <strong>Postal Code</strong>
+              <span>500001</span>
+            </div>
+          </div>
+          <svg class="edit-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="submit-btn" onclick="submitProfile()">Submit Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById("form-container");
+    let stockCount = 0;
+    let stockValue = 0;
+    let isEditMode = false;
+
+    function toggleForm() {
+      container.classList.toggle("active");
+    }
+
+    function registerUser() {
+      const name = document.getElementById("regName").value;
+      const email = document.getElementById("regEmail").value;
+
+      if (name && email) {
+        // Fill dashboard details
+        document.getElementById("profileName").innerText = name;
+        document.getElementById("profileEmail").innerText = email;
+
+        // Switch pages
+        document.getElementById("authPage").classList.remove("active-page");
+        document.getElementById("dashboardPage").classList.add("active-page");
+      } else {
+        alert("Please fill all fields!");
+      }
+    }
+
+    function loginUser() {
+      const email = document.getElementById("loginEmail").value;
+      if (email) {
+        document.getElementById("profileEmail").innerText = email;
+        document.getElementById("profileName").innerText = "User";
+
+        document.getElementById("authPage").classList.remove("active-page");
+        document.getElementById("dashboardPage").classList.add("active-page");
+      } else {
+        alert("Enter email and password!");
+      }
+    }
+
+    // Stock Example
+    function addStock(value) {
+      stockCount++;
+      stockValue += value;
+      document.getElementById("stockCount").innerText = stockCount;
+      document.getElementById("stockValue").innerText = "$" + stockValue.toFixed(2);
+    }
+    addStock(1200);
+    addStock(800);
+    addStock(450);
+
+    // Toggle edit mode
+    document.querySelectorAll('.edit-icon').forEach(icon => {
+      icon.addEventListener('click', function() {
+        const card = this.closest('.card');
+        isEditMode = !isEditMode;
+        
+        if (isEditMode) {
+          card.classList.add('edit-mode');
+          
+          // Convert spans to input fields
+          card.querySelectorAll('.info-item span').forEach(span => {
+            if (span.id === 'stockCount' || span.id === 'stockValue') return;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = span.textContent;
+            input.dataset.originalValue = span.textContent;
+            span.parentNode.replaceChild(input, span);
+          });
+        } else {
+          card.classList.remove('edit-mode');
+          card.querySelectorAll('.info-item input').forEach(input => {
+            const span = document.createElement('span');
+            span.textContent = input.value;
+            input.parentNode.replaceChild(span, input);
+          });
+        }
+      });
+    });
+
+    // Submit profile changes
+    function submitProfile() {
+      if (isEditMode) {
+        alert('Please finish editing before submitting');
+        return;
+      }
+      
+      const profileData = {
+        name: document.querySelector('.profile-header h2').textContent,
+        role: document.querySelector('.profile-header p').textContent,
+        email: document.querySelector('.info-grid .info-item:nth-child(1) span').textContent,
+        phone: document.querySelector('.info-grid .info-item:nth-child(2) span').textContent,
+        stockCount: document.getElementById('stockCount').textContent,
+        stockValue: document.getElementById('stockValue').textContent,
+        country: document.querySelector('#addressCard .info-item:nth-child(1) span').textContent,
+        city: document.querySelector('#addressCard .info-item:nth-child(2) span').textContent,
+        postalCode: document.querySelector('#addressCard .info-item:nth-child(3) span').textContent
+      };
+      
+      console.log('Submitting profile data:', profileData);
+      alert('Profile updated successfully!');
+    }
+  </script>
+</body>
+</html>

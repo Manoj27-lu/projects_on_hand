@@ -1,0 +1,159 @@
+/* Footer */
+    #footer {
+      background: var(--light-gray);
+      padding: 40px 80px;
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 40px;
+      color: white;
+      margin-top: 40px;
+      position: relative;
+      background: url("img/footer.png") no-repeat center center/cover;
+      z-index: 1000;
+      
+      
+    }
+
+    .footer-left img {
+      width: 120px;
+      margin-bottom: 15px;
+    }
+
+    .footer-left p {
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0 0 15px;
+    }
+
+    .footer-left h4 {
+      font-size: 14px;
+      margin: 15px 0 10px;
+      font-weight: bold;
+      color: var(--dark-color);
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .social-icons a {
+      color: var(--text-gray);
+      font-size: 18px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      transition: all 0.3s ease;
+    }
+
+    .social-icons a:hover {
+      color: var(--primary-color);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .Contact {
+      text-decoration: none;
+      border-bottom: 2px dotted var(--primary-color);
+      color: var(--primary-color);
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .Contact:hover {
+      border-bottom-style: solid;
+    }
+
+    .footer-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .footer-table th {
+      text-align: left;
+      font-size: 14px;
+      font-weight: bold;
+      padding-bottom: 12px;
+      color: var(--dark-color);
+    }
+
+    .footer-table td {
+      padding: 5px 20px 5px 0;
+      font-size: 14px;
+    }
+
+    .footer-table a {
+      color: var(--text-gray);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer-table a:hover {
+      color: var(--primary-color);
+    }
+
+    .footer-bottom {
+      padding: 15px 80px;
+      font-size: 14px;
+      color: var(--text-gray);
+      background: var(--medium-gray);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .version {
+      font-size: 14px;
+      color: var(--text-gray);
+    }
+
+
+/* ///////////////////////////////////////////////////////WISHLIST */
+
+/* Wishlist Modal Styles */
+.wishlist-modal {
+  display: none; /* hidden by default */
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.5); /* overlay */
+}
+
+.wishlist-modal-content {
+  background-color: #fff;
+  margin: 15% auto;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  font-family: Arial, sans-serif;
+}
+
+.wishlist-modal-content p {
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #555;
+}
+
+.close-btn:hover {
+  color: red;
+}

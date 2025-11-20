@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Market Cards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #0a0e27;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #00d4aa, #00a8cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            color: #8892b0;
+            font-size: 1.1rem;
+        }
+        .topGainers {
+            margin-left: 5%;
+            margin-right: 5%;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .topGainersText {
+            color: rgb(255, 255, 255);
+            font-size: 22px;
+            font-weight: initial;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .seeMoreText {
+            color: rgb(255, 255, 255);
+            font-size: 15px;
+            font-weight: initial;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin-right: 50px;
+            color: rgba(166, 9, 9, 0.933);
+        }
+        .topGainersStocks {
+            margin-left: 5%;
+            margin-right: 5%;
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            align-items: center;
+            justify-content: space-evenly;
+            height: 250px;
+            padding-bottom: 20px;
+            /* Hide scrollbars for all browsers */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        .topGainersStocks::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .tgs {
+            margin-left: 10px;
+            border: 1px solid rgb(205, 200, 200);
+            height: 200px;
+            width: 200px;
+            border-radius: 9px;
+            box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.1);
+            flex: 0 0 auto;
+            background: linear-gradient(135deg, #151932, #1e2341);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .tgs:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px 5px rgba(0, 212, 170, 0.3);
+        }
+        .tgs::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 168, 204, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .tgs:hover::before {
+            opacity: 1;
+        }
+        .tgsimg {
+            margin-top: 10px;
+            height: 50px;
+            width: 50px;
+            margin-left: 15px;
+            border-radius: 5px;
+        }
+        .tgsText {
+            margin-left: 15px;
+            margin-bottom: 5px;
+            align-items: center;
+            margin-left: 15px;
+            margin-top: 10px;
+        }
+        .stock-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #ffffff;
+        }
+        .stock-price {
+            font-size: 1.2rem;
+            color: #00d4aa;
+            font-weight: 600;
+        }
+        .stock-change {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        .positive {
+            color: #00d4aa;
+        }
+        .negative {
+            color: #ff4757;
+        }
+        .view-dashboard {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #00d4aa, #00a8cc);
+            color: #0a0e27;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .tgs:hover .view-dashboard {
+            opacity: 1;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success {
+            background: linear-gradient(135deg, #00d4aa, #00a8cc);
+        }
+        .toast.error {
+            background: linear-gradient(135deg, #ff4757, #ff3838);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Stock Market Dashboard</h1>
+        <p>Real-time stock price updates</p>
+    </div>
+    
+    <div class="container">
+        <div class="topGainers">
+            <h3 class="topGainersText">Top Gainers</h3>
+            <h6 class="seeMoreText">see more</h6>
+        </div>
+        
+        <div class="topGainersStocks">
+            <div class="tgs" data-symbol="ASIANPAINT.NS" onclick="openDashboard('ASIANPAINT.NS')">
+                <img class="tgsimg" src="https://via.placeholder.com/50" alt="ASIANPAINT">
+                <p class="tgsText stock-name">Asian Paints</p>
+                <p class="tgsText stock-price">₹<span class="price-value">3120.45</span></p>
+                <p class="tgsText stock-change positive">+<span class="change-value">45.30</span> (+<span class="percent-value">1.47</span>%)</p>
+                <button class="view-dashboard">View Dashboard</button>
+            </div>
+            <div class="tgs" data-symbol="OLA.NS" onclick="openDashboard('OLA.NS')">
+                <img class="tgsimg" src="https://via.placeholder.com/50" alt="OLA">
+                <p class="tgsText stock-name">OLA</p>
+                <p class="tgsText stock-price">₹<span class="price-value">845.20</span></p>
+                <p class="tgsText stock-change positive">+<span class="change-value">32.50</span> (+<span class="percent-value">4.00</span>%)</p>
+                <button class="view-dashboard">View Dashboard</button>
+            </div>
+            <div class="tgs" data-symbol="TITAN.NS" onclick="openDashboard('TITAN.NS')">
+                <img class="tgsimg" src="https://via.placeholder.com/50" alt="TITAN">
+                <p class="tgsText stock-name">Titan</p>
+                <p class="tgsText stock-price">₹<span class="price-value">3542.75</span></p>
+                <p class="tgsText stock-change positive">+<span class="change-value">78.25</span> (+<span class="percent-value">2.26</span>%)</p>
+                <button class="view-dashboard">View Dashboard</button>
+            </div>
+            <div class="tgs" data-symbol="RATTANINDIA.NS" onclick="openDashboard('RATTANINDIA.NS')">
+                <img class="tgsimg" src="https://via.placeholder.com/50" alt="RATTANINDIA">
+                <p class="tgsText stock-name">Ratan India</p>
+                <p class="tgsText stock-price">₹<span class="price-value">42.80</span></p>
+                <p class="tgsText stock-change positive">+<span class="change-value">3.15</span> (+<span class="percent-value">7.94</span>%)</p>
+                <button class="view-dashboard">View Dashboard</button>
+            </div>
+            <div class="tgs" data-symbol="ADANIPOWER.NS" onclick="openDashboard('ADANIPOWER.NS')">
+                <img class="tgsimg" src="https://via.placeholder.com/50" alt="ADANIPOWER">
+                <p class="tgsText stock-name">Adani Power</p>
+                <p class="tgsText stock-price">₹<span class="price-value">532.60</span></p>
+                <p class="tgsText stock-change positive">+<span class="change-value">28.40</span> (+<span class="percent-value">5.63</span>%)</p>
+                <button class="view-dashboard">View Dashboard</button>
+            </div>
+            <div class="tgs" data-symbol="TATAMOTORS.NS" onclick="openDashboard('TATAMOTORS.NS')">
+                <img class="tgsimg" src="https://via.placeholder.com/50" alt="TATAMOTORS">
+                <p class="tgsText stock-name">Tata Motors</p>
+                <p class="tgsText stock-price">₹<span class="price-value">785.30</span></p>
+                <p class="tgsText stock-change positive">+<span class="change-value">42.75</span> (+<span class="percent-value">5.76</span>%)</p>
+                <button class="view-dashboard">View Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Display static stock values
+            displayStockValues();
+        });
+        
+        // Open dashboard with selected stock
+        function openDashboard(symbol) {
+            // Store the selected stock in localStorage
+            localStorage.setItem('selectedStock', symbol);
+            // Open the dashboard page
+            window.open('dinamicindwave.html', '_blank');
+        }
+        
+        // Display static stock values
+        function displayStockValues() {
+            // Static stock data
+            const stockData = {
+                'ASIANPAINT.NS': {
+                    price: 3120.45,
+                    change: 45.30,
+                    changePercent: 1.47
+                },
+                'OLA.NS': {
+                    price: 845.20,
+                    change: 32.50,
+                    changePercent: 4.00
+                },
+                'TITAN.NS': {
+                    price: 3542.75,
+                    change: 78.25,
+                    changePercent: 2.26
+                },
+                'RATTANINDIA.NS': {
+                    price: 42.80,
+                    change: 3.15,
+                    changePercent: 7.94
+                },
+                'ADANIPOWER.NS': {
+                    price: 532.60,
+                    change: 28.40,
+                    changePercent: 5.63
+                },
+                'TATAMOTORS.NS': {
+                    price: 785.30,
+                    change: 42.75,
+                    changePercent: 5.76
+                }
+            };
+            
+            // Update each stock card with the static data
+            Object.keys(stockData).forEach(symbol => {
+                const data = stockData[symbol];
+                const card = document.querySelector(`.tgs[data-symbol="${symbol}"]`);
+                
+                if (card) {
+                    // Update price
+                    const priceElement = card.querySelector('.price-value');
+                    priceElement.textContent = data.price.toFixed(2);
+                    
+                    // Update change
+                    const changeElement = card.querySelector('.change-value');
+                    changeElement.textContent = Math.abs(data.change).toFixed(2);
+                    
+                    // Update percent change
+                    const percentElement = card.querySelector('.percent-value');
+                    percentElement.textContent = Math.abs(data.changePercent).toFixed(2);
+                    
+                    // Update change class
+                    const changeTextElement = card.querySelector('.stock-change');
+                    if (data.change >= 0) {
+                        changeTextElement.className = 'tgsText stock-change positive';
+                        changeTextElement.innerHTML = `+<span class="change-value">${Math.abs(data.change).toFixed(2)}</span> (+<span class="percent-value">${Math.abs(data.changePercent).toFixed(2)}</span>%)`;
+                    } else {
+                        changeTextElement.className = 'tgsText stock-change negative';
+                        changeTextElement.innerHTML = `-<span class="change-value">${Math.abs(data.change).toFixed(2)}</span> (-<span class="percent-value">${Math.abs(data.changePercent).toFixed(2)}</span>%)`;
+                    }
+                }
+            });
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            // Create toast element if it doesn't exist
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

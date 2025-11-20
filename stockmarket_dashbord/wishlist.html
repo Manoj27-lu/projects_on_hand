@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Wishlist</title>
+  <link rel="stylesheet" href="body.css"> <!-- Reuse home page CSS -->
+  <style>
+    body { font-family: Arial; padding: 20px; height: 500px; background: #f5f5f5; }
+    h1 { text-align: center; margin-bottom: 30px; }
+
+    /* Container for wishlist stocks */
+    .topGainersStocks { 
+      display: flex; 
+      flex-wrap: wrap; 
+      gap: 20px; 
+      justify-content: center; 
+    }
+    
+    /* Each tgs box */
+    .tgs {
+      width: 200px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      padding: 10px;
+      position: relative;
+    }
+
+    .tgsimg { width: 50px; height: auto;  object-fit: contain; margin-bottom: 10px; }
+    .tgsText { margin-left: 5px; font-weight: bold; }
+    .hero { font-size: 16px; color: #333; }
+
+    /* Remove button */
+    .remove-btn {
+      position: absolute;
+      top: 5px; right: 5px;
+      background: rgb(78, 148, 214); color: white;
+      border: none; border-radius: 50%;
+      width: 25px; height: 25px; cursor: pointer;
+      font-weight: bold;
+    }
+    .remove-btn:hover { background: darkred; }
+    .topGainersStocks{
+        height: 500px;
+    }
+  </style>
+</head>
+<body>
+  <h1>My Wishlist</h1>
+  <div class="topGainersStocks" id="wishlistContainer"></div>
+
+  <script>
+    const container = document.getElementById("wishlistContainer");
+    let wishlistItems = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+    function renderWishlist() {
+      container.innerHTML = ""; // Clear previous content
+
+      wishlistItems.forEach((stock, index) => {
+        const div = document.createElement("div");
+        div.classList.add("tgs");
+
+        div.innerHTML = `
+          <button class="remove-btn" data-index="${index}">×</button>
+          <div class="plusbox">
+            <img class="tgsimg" src="${stock.image}" alt="${stock.name}">
+          </div>
+          <p class="tgsText hero">${stock.name}</p>
+          <p class="tgsText">${stock.price}</p>
+        `;
+        container.appendChild(div);
+      });
+
+      // Remove functionality
+      document.querySelectorAll(".remove-btn").forEach(button => {
+        button.addEventListener("click", function() {
+          const index = this.getAttribute("data-index");
+          wishlistItems.splice(index, 1);
+          localStorage.setItem("wishlist", JSON.stringify(wishlistItems));
+          renderWishlist();
+        });
+      });
+    }
+
+    renderWishlist();
+
+
+
+     // Detect if the page load was triggered by a refresh
+  const navEntries = performance.getEntriesByType("navigation");
+  if (navEntries.length > 0 && navEntries[0].type === "reload") {
+    // Redirect to home.html
+    window.location.href = "home.html";
+  }
+  </script>
+</body>
+</html>

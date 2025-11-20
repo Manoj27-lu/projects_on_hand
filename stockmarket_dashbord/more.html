@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Groww Mutual Funds Clone</title>
+  <link rel="stylesheet" href="header.css">
+  <link rel="stylesheet" href="footer.css">
+  <style>
+    :root {
+      --primary-color: #00c853;
+      --secondary-color: #00a63f;
+      
+      --light-gray: #f8f9fa;
+      --medium-gray: #e9ecef;
+      
+      --border-color: #dee2e6;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #fff;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Header Styles */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 30px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: #fff;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header nav {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    header nav a {
+      text-decoration: none;
+      color: var(--dark-color);
+      font-weight: 500;
+      font-size: 15px;
+      transition: color 0.3s ease;
+      position: relative;
+    }
+
+    header nav a:hover {
+      color: var(--primary-color);
+    }
+
+    header nav a.active {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    header nav a.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -15px;
+      height: 3px;
+      width: 100%;
+      background: var(--primary-color);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary-color);
+      letter-spacing: -0.5px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      padding: 10px 16px 10px 42px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      width: 280px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(0, 200, 83, 0.1);
+    }
+
+    .search-box::before {
+      content: "\f002";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-gray);
+    }
+
+    /* Section Styles */
+    .section {
+      padding: 30px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+      color: var(--dark-color);
+      font-weight: 600;
+    }
+
+    /* Main Layout */
+    .main-layout {
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .main-layout > div:first-child {
+      flex: 1;
+    }
+
+    /* Fund Cards */
+    .funds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .fund-card {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      background: #fff;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fund-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      transform: translateX(-100%);
+      transition: transform 0.4s ease;
+    }
+
+    .fund-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .fund-card:hover::before {
+      transform: translateX(0);
+    }
+
+    .fund-card img {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 12px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .fund-card h4 {
+      font-size: 15px;
+      margin: 8px 0;
+      color: var(--dark-color);
+      font-weight: 600;
+    }
+
+    .fund-card p {
+      font-size: 14px;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    /* Collections */
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .collection-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .collection-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-color);
+    }
+
+    .collection-card img {
+      width: 50px;
+      height: 50px;
+      margin-bottom: 10px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .collection-card span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--dark-color);
+    }
+
+    /* Side Card */
+    .side-card {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      width: 300px;
+      background: linear-gradient(to bottom, #fff, #f8f9fa);
+      box-shadow: var(--shadow-sm);
+      height: fit-content;
+      position: sticky;
+      top: 90px;
+    }
+
+    .side-card img {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .side-card h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: var(--dark-color);
+    }
+
+    .side-card p {
+      font-size: 14px;
+      color: var(--text-gray);
+      margin-bottom: 20px;
+    }
+
+    .side-card button {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .side-card button:hover {
+      background: linear-gradient(135deg, var(--secondary-color), #008f35);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Funds by Groww */
+    .funds {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      background: #fff;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-color);
+    }
+
+    .fund-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #3a8ef6, #00c896);
+      border-radius: 50%;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--dark-color);
+      font-size: 15px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--text-gray);
+    }
+
+    /* Tools */
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .tools .card {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .tools .card i {
+      font-size: 24px;
+      color: var(--primary-color);
+    }
+
+    .tools .card span {
+      font-weight: 500;
+      color: var(--dark-color);
+    }
+
+    .badge {
+      background: #dc3545;
+      color: white;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-left: auto;
+    }
+
+    /* Navigation Bar */
+    .menu-bar {
+      display: flex;
+      justify-content: flex-start;
+      gap: 30px;
+      background: var(--light-gray);
+      padding: 14px 40px;
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .menu-bar::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .menu-bar::-webkit-scrollbar-thumb {
+      background: var(--text-gray);
+      border-radius: 2px;
+    }
+
+    .menu-bar a {
+      text-decoration: none;
+      color: var(--dark-color);
+      font-weight: 500;
+      font-size: 15px;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .menu-bar a:hover {
+      color: var(--primary-color);
+    }
+
+    .menu-bar a.active {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .menu-bar a.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -14px;
+      height: 3px;
+      width: 100%;
+      background: var(--primary-color);
+    }
+
+    
+
+    
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .main-layout {
+        flex-direction: column;
+      }
+      
+      .side-card {
+        width: 100%;
+        position: static;
+      }
+      
+      .footer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        padding: 15px;
+      }
+      
+      header nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 15px;
+      }
+      
+      .search-box input {
+        width: 100%;
+      }
+      
+      .section {
+        padding: 20px;
+      }
+      
+      .footer {
+        padding: 30px 20px;
+      }
+      
+      .footer-bottom {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <div class="header">
+                <div class="headerLeftSection">
+                    <a class="leftText stock-market" href="">Stock Market</a>
+                    <a class="leftText" href="#explore">Explore</a>
+                    <a class="leftText" href="more.html">Mutual Funds</a>
+                    <a class="leftText" href="news.html">Stocks in News</a>
+                    <a class="leftText" href="wishlist.html">WishList</a>
+                </div>
+
+                <div class="searchbardiv">
+                    <input class="searchbar" type="text" placeholder="Search for today stocks...">
+                </div>
+
+                <div class="profilediv">
+                    <img class="profile" src="img/profile.webp" alt="">
+                </div>
+                
+            </div>
+  <div class="section main-layout">
+    <div>
+      <h2>Popular Funds</h2>
+      <div class="funds-grid">
+        <div class="fund-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="fund" />
+          <h4>Motilal Oswal Midcap Fund</h4>
+          <p>29.4% (3Y)</p>
+        </div>
+        <div class="fund-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="fund" />
+          <h4>Parag Parikh Flexi Cap Fund</h4>
+          <p>20.9% (3Y)</p>
+        </div>
+        <div class="fund-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="fund" />
+          <h4>Bandhan Small Cap Fund</h4>
+          <p>30.2% (3Y)</p>
+        </div>
+        <div class="fund-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="fund" />
+          <h4>HDFC Flexi Cap Fund</h4>
+          <p>22.7% (3Y)</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:36px;">Collections</h2>
+      <div class="collections-grid">
+        <div class="collection-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" />
+          <span>High return</span>
+        </div>
+        <div class="collection-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" />
+          <span>Gold Funds</span>
+        </div>
+        <div class="collection-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" />
+          <span>5 Star Funds</span>
+        </div>
+        <div class="collection-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" />
+          <span>Large Cap</span>
+        </div>
+        <div class="collection-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" />
+          <span>Mid Cap</span>
+        </div>
+        <div class="collection-card">
+          <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" />
+          <span>Small Cap</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="side-card">
+      <img src="https://images.unsplash.com/photo-1554224154-260325b9b8b4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="setup" />
+      <h3>Attention required!</h3>
+      <p>Complete setting up your account to start investing on Groww</p>
+      <button>COMPLETE SETUP</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Funds by Groww</h2>
+    <div class="funds">
+      <div class="card">
+        <div class="fund-icon"></div>
+        <div class="card-title">Groww Silver ETF FoF Direct Growth</div>
+        <div class="card-sub">4M Old</div>
+      </div>
+      <div class="card">
+        <div class="fund-icon"></div>
+        <div class="card-title">Groww Nifty 50 Index Fund Direct Growth</div>
+        <div class="card-sub">2M Old</div>
+      </div>
+      <div class="card">
+        <div class="fund-icon"></div>
+        <div class="card-title">Groww Multicap Fund Direct Growth</div>
+        <div class="card-sub">9M Old</div>
+      </div>
+      <div class="card">
+        <div class="fund-icon"></div>
+        <div class="card-title">Groww Nifty Total Market Index Fund...</div>
+        <div class="card-sub">NA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Products & tools</h2>
+    <div class="tools">
+      <div class="card">
+        <i class="fas fa-gavel"></i>
+        <span>New Fund Offerings</span>
+        <span class="badge">3</span>
+      </div>
+      <div class="card">
+        <i class="fas fa-download"></i>
+        <span>Import funds</span>
+      </div>
+      <div class="card">
+        <i class="fas fa-exchange-alt"></i>
+        <span>Compare funds</span>
+      </div>
+      <div class="card">
+        <i class="fas fa-calculator"></i>
+        <span>SIP Calculator</span>
+      </div>
+    </div>
+  </div>
+
+  
+
+  
+
+  <!-- Footer -->
+  <footer>
+    <div id="footer">
+      <!-- Left -->
+      <div class="footer-left">
+        <img style="width: 80px; height:60px" src="img/logicWhile" alt="Groww Logo">
+        <p>
+          Vaishnavi Tech Park, South Tower, 3rd Floor<br>
+          Sarjapur Main Road, Bellandur, Bengaluru – 560103<br>
+          Karnataka
+        </p>
+        <a href="#" class="Contact">Contact Us</a>
+        <h4>Follow Us</h4>
+        <div class="social-icons">
+          <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+          <a href="#"><i class="fab fa-youtube  "></i></a>
+        </div>
+      </div>
+      <!-- Right Table -->
+      <div class="footer-right">
+        <table class="footer-table">
+          <tr>
+            <th>GROWW</th>
+            <th>PRODUCTS</th>
+            <th>TOOLS & SERVICES</th>
+          </tr>
+          <tr>
+            <td><a href="#">About Us</a></td>
+            <td><a href="#">Stocks</a></td>
+            <td><a href="#">Groww Terminal</a></td>
+          </tr>
+          <tr>
+            <td><a href="#">Pricing</a></td>
+            <td><a href="#">F&O</a></td>
+            <td><a href="#">Stocks Screener</a></td>
+          </tr>
+          <tr>
+            <td><a href="#">Blog</a></td>
+            <td><a href="#">MTF</a></td>
+            <td><a href="#">Algo Trading</a></td>
+          </tr>
+          <tr>
+            <td><a href="#">Media & Press</a></td>
+            <td><a href="#">ETF</a></td>
+            <td><a href="#">Commodities</a></td>
+          </tr>
+          <tr>
+            <td><a href="#">Careers</a></td>
+            <td><a href="#">IPO</a></td>
+            <td><a href="#">Groww Digest</a></td>
+          </tr>
+          <tr>
+            <td><a href="#">Help & Support</a></td>
+            <td><a href="#">Credit</a></td>
+            <td><a href="#">Demat Account</a></td>
+          </tr>
+          <tr>
+            <td><a href="#">Trust & Safety</a></td>
+            <td><a href="#">Mutual Funds</a></td>
+            <td><a href="#">Groww AMC</a></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    
+            </footer>
+
+  
+
+
+   <script>
+    const navEntries = performance.getEntriesByType("navigation");
+    if (navEntries.length > 0 && navEntries[0].type === "reload") {
+      window.location.href = "home.html";
+    }
+  </script>
+</body>
+</html>
